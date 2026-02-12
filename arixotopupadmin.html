@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arixo Topup - AI Speed</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Hind+Siliguri:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --dark-bg: #050a18;
+            --card-bg: #0a1528;
+            --accent-pink: #E2136E;
+            --glass: rgba(255, 255, 255, 0.05);
+            --push-shadow: 6px 6px 12px #02050a, -2px -2px 8px rgba(0, 242, 255, 0.2);
+            --push-active: inset 4px 4px 8px #02050a, inset -2px -2px 8px rgba(0, 242, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: var(--dark-bg);
+            color: white;
+            font-family: 'Hind Siliguri', sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+
+        .hidden { display: none !important; }
+        .page { animation: fadeIn 0.4s ease-out; padding: 15px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        header {
+            background: var(--card-bg);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo-box { display: flex; align-items: center; gap: 10px; }
+        .logo-box img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--neon-blue); }
+        .logo-box h1 { font-family: 'Orbitron', sans-serif; font-size: 18px; color: var(--neon-blue); }
+        .wallet-info { background: var(--glass); padding: 5px 12px; border-radius: 20px; border: 1px solid var(--neon-blue); font-size: 14px; }
+
+        .notice-scroll {
+            background: rgba(226, 19, 110, 0.15);
+            color: #ff4d94;
+            padding: 8px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--accent-pink);
+        }
+
+        .section-title { margin: 20px 0 10px; font-size: 18px; border-left: 4px solid var(--neon-blue); padding-left: 10px; }
+        .grid-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .grid-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: var(--push-shadow);
+            border: 1px solid rgba(0, 242, 255, 0.1);
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .grid-item:active { transform: scale(0.95); box-shadow: var(--push-active); }
+        .grid-item img { width: 100%; border-radius: 8px; margin-bottom: 8px; aspect-ratio: 1/1; object-fit: cover; }
+        .grid-item p { font-size: 11px; font-weight: bold; height: 30px; overflow: hidden; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; height: 70px;
+            background: rgba(5, 10, 24, 0.95);
+            display: flex; justify-content: space-around; align-items: center;
+            border-top: 1px solid var(--neon-blue); backdrop-filter: blur(10px); z-index: 1000;
+        }
+        .nav-btn { text-align: center; color: #ffffff; font-size: 10px; cursor: pointer; transition: 0.3s; opacity: 0.6; }
+        .nav-btn.active { color: var(--neon-blue); opacity: 1; text-shadow: 0 0 10px var(--neon-blue); }
+        .nav-btn img { width: 24px; display: block; margin: 0 auto 4px; filter: grayscale(1); }
+        .nav-btn.active img { filter: grayscale(0) drop-shadow(0 0 5px var(--neon-blue)); }
+
+        .recharge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .recharge-item {
+            background: var(--card-bg); padding: 12px; border-radius: 10px;
+            text-align: center; border: 1px solid #1a2a44; cursor: pointer;
+        }
+        .recharge-item.selected { border-color: var(--neon-blue); background: rgba(0, 242, 255, 0.1); box-shadow: 0 0 10px var(--neon-blue); }
+        
+        .input-group { margin: 20px 0; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 14px; }
+        .input-group input {
+            width: 100%; padding: 12px; background: #0d1b31; border: 1px solid #1a2a44;
+            border-radius: 8px; color: white; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 242, 255, 0.2); }
+
+        .buy-btn {
+            width: 100%; padding: 15px; background: linear-gradient(90deg, #0088ff, #00f2ff);
+            border: none; border-radius: 10px; color: #000; font-weight: bold;
+            font-size: 16px; margin-top: 20px; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 242, 255, 0.4);
+        }
+
+        .chat-float { position: fixed; bottom: 85px; right: 20px; z-index: 999; }
+        .chat-main-btn {
+            width: 55px; height: 55px; background: var(--neon-blue); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; color: #000;
+            box-shadow: 0 0 20px var(--neon-blue); cursor: pointer;
+        }
+        .chat-menu {
+            position: absolute; bottom: 65px; right: 0; display: flex; flex-direction: column; gap: 10px;
+            transform: scale(0); transition: 0.3s; transform-origin: bottom right;
+        }
+        .chat-menu.show { transform: scale(1); }
+        .chat-menu a {
+            width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            color: white; text-decoration: none; font-size: 20px;
+        }
+
+        .profile-card {
+            background: var(--card-bg); border-radius: 20px; padding: 20px; text-align: center;
+            box-shadow: var(--push-shadow); margin-bottom: 20px;
+        }
+        .profile-img { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--neon-blue); margin-bottom: 10px; }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .stat-box { background: var(--glass); padding: 15px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); }
+
+        .footer-text {
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="logo-box">
+            <img src="https://i.postimg.cc/bJvNfXTc/image.jpg" alt="Logo">
+            <h1>Arixo Topup</h1>
+        </div>
+        <div class="wallet-info">
+            <i class="fas fa-wallet" style="color: var(--neon-blue);"></i> ৳ <span id="user-balance">0.00</span>
+        </div>
+    </header>
+
+    <div class="notice-scroll">
+        <marquee scrollamount="5">[এখন টপ-আপ AI দিয়ে (২৪ ঘণ্টা) মাত্র ২০ সেকেন্ডর ভিতরে অর্ডার দেয়া হয় || বিঃদ্রঃ মা বাবা বা ফ্যামিলির কারো ফোন থেকে টাকা চুরি করে কেউ টপআপ করবেন না! || ]</marquee>
+    </div>
+
+    <div id="app-body">
+        <section id="page-home" class="page">
+            <div class="slider-container" style="width: 100%; border-radius: 15px; overflow: hidden; margin-bottom: 15px; box-shadow: var(--push-shadow); position: relative; height: 180px;">
+                <div id="image-slider" style="display: flex; transition: transform 0.5s ease-in-out; height: 100%;">
+                    <img src="https://i.postimg.cc/hhWdgj6z/images-(23).jpg" style="width: 100%; flex-shrink: 0; object-fit: cover;">
+                </div>
+            </div>
+
+            <h2 class="section-title">Top Up</h2>
+            <div class="grid-container">
+                <div class="grid-item" onclick="openProduct('UID Topup', 1)">
+                    <img src="https://i.postimg.cc/hhWdgj6z/images-(23).jpg">
+                    <p>Uid topup</p>
+                </div>
+                <div class="grid-item" onclick="openProduct('Weekly/Monthly', 2)">
+                    <img src="https://i.postimg.cc/CKLJ9Pb2/Freefire-Wekkly-monthly-membership.jpg">
+                    <p>weekly & monthly</p>
+                </div>
+                <div class="grid-item" onclick="openProduct('Level Up Pass', 3)">
+                    <img src="https://i.postimg.cc/4Ng6r2gv/images-(19).jpg">
+                    <p>Level up pass</p>
+                </div>
+                <div class="grid-item" onclick="openProduct('Weekly Lite', 4)">
+                    <img src="https://i.postimg.cc/15wWFN9J/images-(21).jpg">
+                    <p>Weekly lite</p>
+                </div>
+                <div class="grid-item" onclick="openProduct('Evo Access', 5)">
+                    <img src="https://i.postimg.cc/xT6Xt6jW/Freefire-Evo-access.jpg">
+                    <p>evo acess uid</p>
+                </div>
+            </div>
+
+            <h2 class="section-title">Subscription</h2>
+            <div class="grid-container">
+                <div class="grid-item"><img src="https://i.postimg.cc/4N23znB6/images-(24).jpg"><p>Canva Pro</p></div>
+                <div class="grid-item"><img src="https://i.postimg.cc/FKH5Gxz5/IMG-20260131-013605.jpg"><p>Netflix</p></div>
+                <div class="grid-item"><img src="https://i.postimg.cc/gjvTGwjH/images-(29).jpg"><p>YouTube Premium</p></div>
+            </div>
+            
+            <div style="margin-top: 40px; text-align: center; background: var(--card-bg); padding: 25px; border-radius: 20px; border: 1px solid rgba(0, 242, 255, 0.1);">
+                <p style="color: #00f2ff; font-size: 14px; font-weight: bold;">Stay connected</p>
+                <h3 style="margin: 10px 0; color: #fff;">যে কোনো সমস্যায় পড়লে Telegram এ যোগাযোগ করুন</h3>
+                <a href="https://t.me/+8801616900692" target="_blank" style="background: #0088cc; color: white; padding: 12px 30px; border-radius: 10px; text-decoration: none; display: inline-block; font-weight: bold; box-shadow: 0 0 15px rgba(0, 136, 204, 0.4);">Telegram Support</a>
+                
+                <div style="margin-top: 25px; font-size: 26px; display: flex; justify-content: center; gap: 25px;">
+                    <a href="https://www.facebook.com/profile.php?id=61579269969175" target="_blank"><i class="fab fa-facebook" style="color: #1877f2; cursor: pointer;"></i></a>
+                    <a href="https://youtube.com/@ravex-v?si=TBtO7lnn1SCZHCpF" target="_blank"><i class="fab fa-youtube" style="color: #ff0000; cursor: pointer;"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61579269969175" target="_blank"><i class="fab fa-facebook-messenger" style="color: #00B2FF; cursor: pointer;"></i></a>
+                </div>
+                
+                <p class="footer-text" style="margin-top: 25px; line-height: 1.6;">
+                    © Copyright 2026. All rights Reserved <br> 
+                    Developed by <span style="color: var(--neon-blue); font-weight: bold;">Fixor</span>
+                </p>
+            </div>
+        </section>
+
+        <section id="page-add-money" class="page hidden">
+            <div onclick="showPage('home')" style="cursor:pointer; margin-bottom: 15px; color: var(--neon-blue);">
+                <i class="fas fa-arrow-left"></i> ফিরে যান
+            </div>
+            <div class="profile-card">
+                <h2 class="section-title">Add Money</h2>
+                <div class="input-group">
+                    <label>পরিমান লিখুন (Amount)</label>
+                    <input type="number" id="add-amount-input" placeholder="Min 10 BDT">
+                </div>
+                <button class="buy-btn" id="add-money-btn" onclick="goToPayment()">Click here to add money</button>
+            </div>
+        </section>
+
+        <section id="page-product" class="page hidden">
+            <div onclick="showPage('home')" style="cursor:pointer; margin-bottom: 15px; color: var(--neon-blue);">
+                <i class="fas fa-arrow-left"></i> ফিরে যান
+            </div>
+            <h2 id="prod-name" class="section-title">Product Name</h2>
+            <div class="recharge-grid" id="package-list"></div>
+            <div class="input-group">
+                <label>Player UID</label>
+                <input type="number" id="player-uid" placeholder="Enter 10 digit UID">
+                <p id="uid-error" style="color: var(--accent-pink); font-size: 12px; margin-top: 5px; display: none;">Please enter exactly 10 digit UID</p>
+            </div>
+            <div style="background: var(--glass); padding: 15px; border-radius: 12px; margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Account Balance:</span>
+                    <span>৳ <span id="calc-bal">0.00</span></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-weight: bold; color: var(--neon-blue);">
+                    <span>Total Price:</span>
+                    <span>৳ <span id="calc-price">0.00</span></span>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <img src="https://i.postimg.cc/9MPkhRrd/IMG-20260120-211825.png" onclick="selectPayMethod('wallet')" class="pay-icon" id="pay-tr" style="width: 50px; cursor:pointer; border: 2px solid transparent; border-radius: 5px;">
+                    <img src="https://i.postimg.cc/59C0wfDH/images-(7).png" onclick="selectPayMethod('gateway')" class="pay-icon" id="pay-s" style="width: 50px; cursor:pointer; border: 2px solid transparent; border-radius: 5px;">
+                </div>
+                <button class="buy-btn" onclick="processOrder()">BUY NOW</button>
+            </div>
+        </section>
+
+        <section id="page-payment" class="page hidden">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img src="https://i.postimg.cc/T3RrPtCC/20260131-015611.png" style="width: 80px;">
+                <h3 style="margin-top: 10px; font-family: 'Orbitron'; color: var(--neon-blue);">Pay Now</h3>
+            </div>
+            <div class="profile-card" style="border: 1px solid var(--neon-blue);">
+                <div class="grid-container" style="grid-template-columns: 1fr 1fr;">
+                    <div class="grid-item" onclick="openGateway('bkash')">
+                        <img src="https://i.postimg.cc/gJ6h7Q20/images-(8).png" style="width: 60px; height: auto;">
+                        <p>Bkash</p>
+                    </div>
+                    <div class="grid-item" onclick="openGateway('nagad')">
+                        <img src="https://i.postimg.cc/cCRnx33p/images-(9).png" style="width: 60px; height: auto;">
+                        <p>Nagad</p>
+                    </div>
+                    <div class="grid-item" onclick="openGateway('rocket')">
+                        <img src="https://i.postimg.cc/4xN9Gmxy/images-(10).png" style="width: 60px; height: auto;">
+                        <p>Rocket</p>
+                    </div>
+                    <div class="grid-item" onclick="openGateway('upay')">
+                        <img src="https://i.postimg.cc/90YD5h3p/images-(30).jpg" style="width: 60px; height: auto;">
+                        <p>Upay</p>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; padding: 10px; background: var(--glass); border-radius: 10px;">
+                    <p>Total: <span style="color: var(--neon-blue); font-weight: bold;">৳ <span class="final-amt">0.00</span> BDT</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-gateway-pay" class="page hidden">
+            <div id="gateway-header" style="padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 15px;">
+                <img id="gw-img" src="" style="width: 70px; border-radius: 10px; margin-bottom: 10px;">
+                <h3 id="gw-title">Payment</h3>
+                <div style="background: rgba(255,255,255,0.2); padding: 10px; border-radius: 10px; margin-top: 10px;">
+                    <span style="font-size: 20px; font-weight: bold;">৳ <span class="final-amt">0.00</span> BDT</span>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>ট্রাঞ্জেকশন আইডি দিন</label>
+                <input type="text" id="trx-id-input" placeholder="Enter Transaction ID" style="text-transform: uppercase;">
+            </div>
+            <div style="background: var(--card-bg); padding: 15px; border-radius: 12px; font-size: 13px; line-height: 1.8; border-left: 4px solid var(--neon-blue);">
+                <p id="gw-instructions"></p>
+                <p>• "Send Money" -তে ক্লিক করুন</p>
+                <p>• প্রাপক নম্বর: <b id="copy-num">01616900692</b> <i class="fas fa-copy" onclick="copyNumber()" style="color: var(--neon-blue); cursor: pointer; margin-left: 5px;"></i></p>
+                <p>• টাকার পরিমান: <b>৳ <span class="final-amt">0.00</span> BDT</b></p>
+                <button class="buy-btn" onclick="verifyPayment()">Verify</button>
+            </div>
+        </section>
+
+        <section id="page-account" class="page hidden">
+            <div id="auth-section">
+                <div class="profile-card">
+                    <h2 class="section-title">Login Account</h2>
+                    <div class="input-group"><input type="email" id="login-email" placeholder="Gmail"></div>
+                    <div class="input-group"><input type="password" id="login-pass" placeholder="Password"></div>
+                    <button class="buy-btn" onclick="handleLogin()">Login In</button>
+                </div>
+            </div>
+            <div id="profile-section" class="hidden">
+                <div class="profile-card">
+                    <img src="https://i.postimg.cc/qqdBFtzz/images-(32).jpg" class="profile-img">
+                    <h2 id="prof-name-display">Fixor User</h2>
+                    <p style="color: var(--neon-blue);">Balance: ৳ <span id="prof-bal">0.00</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-orders" class="page hidden">
+            <h2 class="section-title">My Orders</h2>
+            <div id="order-list"><p style="text-align: center; color: #555; margin-top: 50px;">No orders found</p></div>
+        </section>
+    </div>
+
+    <div class="chat-float">
+        <div class="chat-menu" id="chatMenu">
+            <a href="https://www.facebook.com/profile.php?id=61579269969175" target="_blank" style="background: #1877f2;"><i class="fab fa-facebook-messenger"></i></a>
+            <a href="https://t.me/+8801616900692" target="_blank" style="background: #0088cc;"><i class="fab fa-telegram-plane"></i></a>
+            <a href="https://wa.me/8801616900692" target="_blank" style="background: #25d366;"><i class="fab fa-whatsapp"></i></a>
+        </div>
+        <div class="chat-main-btn" onclick="toggleChat()"><i class="fas fa-headset fa-lg"></i></div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-btn active" onclick="showPage('home')"><img src="https://i.postimg.cc/CxCRHg4q/20260210-224425.png"> Home</div>
+        <div class="nav-btn" onclick="showPage('add-money')"><img src="https://i.postimg.cc/LhKsLCYt/20260210-224512.png"> Add Money</div>
+        <div class="nav-btn" onclick="showPage('orders')"><img src="https://i.postimg.cc/jdPH9BXN/20260210-224546.png"> Orders</div>
+        <div class="nav-btn" onclick="showPage('account')"><img src="https://i.postimg.cc/YSnYY7p3/20260210-224625.png"> Account</div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJX5OZbsL5ofNsvjn-0kbn3UV0Z_gv3bw",
+            authDomain: "arixo-topup.firebaseapp.com",
+            databaseURL: "https://arixo-topup-default-rtdb.firebaseio.com",
+            projectId: "arixo-topup",
+            storageBucket: "arixo-topup.firebasestorage.app",
+            messagingSenderId: "206945049886",
+            appId: "1:206945049886:web:459895133b62214f173d0f",
+            measurementId: "G-6QZGCN1MKT"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        
+        // (Rest of the script remains exactly as provided)
+        let sliderIndex = 0;
+        const sliderElement = document.getElementById('image-slider');
+        setInterval(() => {
+            const slides = sliderElement.querySelectorAll('img');
+            if(slides.length > 1) {
+                sliderIndex = (sliderIndex + 1) % slides.length;
+                sliderElement.style.transform = `translateX(-${sliderIndex * 100}%)`;
+            }
+        }, 3000);
+
+        let currentPrice = 0;
+        let selectedMethod = '';
+
+        window.showPage = function(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        }
+
+        window.toggleChat = function() { document.getElementById('chatMenu').classList.toggle('show'); }
+
+        window.openProduct = function(name, id) {
+            showPage('product');
+            document.getElementById('prod-name').innerText = name;
+            const pkgList = document.getElementById('package-list');
+            pkgList.innerHTML = '';
+            let packages = [];
+            if(id === 1) { packages = [{n: 'Weekly', p: 160}, {n: 'Monthly', p: 799}, {n: '25 Diamond', p: 25}, {n: '50 Diamond', p: 45}, {n: '75 Diamond', p: 65}, {n: '115 Diamond', p: 85}, {n: '165 Diamond', p: 122}, {n: '240 Diamond', p: 164}, {n: '355 Diamond', p: 244}, {n: '480 Diamond', p: 322}, {n: '505 Diamond', p: 350}, {n: '610 Diamond', p: 410}, {n: '850 Diamond', p: 570}, {n: '1090 Diamond', p: 730}, {n: '1240 Diamond', p: 815}, {n: '1595 Diamond', p: 1045}, {n: '2090 Diamond', p: 1355}, {n: '2530 Diamond', p: 1640}, {n: '5060 Diamond', p: 3260}, {n: '10120 Diamond', p: 6500}, {n: '20240 Diamond', p: 12940}]; }
+            else if(id === 2) { packages = [{n: 'Weekly', p: 160}, {n: 'Monthly', p: 780}, {n: '2X Weekly', p: 320}, {n: '3X Weekly', p: 475}, {n: '4X Weekly', p: 623}, {n: '2X Monthly', p: 1550}, {n: '1W + 1M', p: 950}, {n: '4W + 1M', p: 1395}, {n: '5X Monthly', p: 4000}]; }
+            else if(id === 3) { packages = [{n: 'Lv.6 Pass', p: 40}, {n: 'Lv.10 Pass', p: 70}, {n: 'Lv.15 Pass', p: 70}, {n: 'Lv.20 Pass', p: 70}, {n: 'Lv.25 Pass', p: 70}, {n: 'Lv.30 Pass', p: 100}, {n: 'Full Package', p: 405}]; }
+            else if(id === 4) { packages = [{n: 'Weekly Light', p: 55}, {n: '2X Weekly Light', p: 105}, {n: '4X Weekly Light', p: 204}, {n: '5X Weekly Light', p: 255}, {n: '10X Weekly Light', p: 500}, {n: '20X Weekly Light', p: 1000}]; }
+            else if(id === 5) { packages = [{n: '3 Days Evo', p: 85}, {n: '7 Days Evo', p: 130}, {n: '14 Days Evo', p: 250}, {n: '30 Days Evo', p: 370}, {n: '60 Days Evo', p: 719}, {n: '90 Days Evo', p: 1019}]; }
+
+            packages.forEach(pkg => {
+                const div = document.createElement('div');
+                div.className = 'recharge-item';
+                div.innerHTML = `${pkg.n}<br><small>৳ ${pkg.p}</small>`;
+                div.onclick = () => {
+                    document.querySelectorAll('.recharge-item').forEach(i => i.classList.remove('selected'));
+                    div.classList.add('selected');
+                    currentPrice = pkg.p;
+                    document.getElementById('calc-price').innerText = pkg.p.toFixed(2);
+                };
+                pkgList.appendChild(div);
+            });
+        }
+
+        window.selectPayMethod = function(method) {
+            selectedMethod = method;
+            document.querySelectorAll('.pay-icon').forEach(i => i.style.borderColor = 'transparent');
+            document.getElementById(method === 'wallet' ? 'pay-tr' : 'pay-s').style.borderColor = 'var(--neon-blue)';
+        }
+
+        window.goToPayment = function() {
+            const amount = parseFloat(document.getElementById('add-amount-input').value);
+            if(!amount || amount < 10) { alert("Min 10 BDT"); return; }
+            currentPrice = amount;
+            document.querySelectorAll('.final-amt').forEach(el => el.innerText = currentPrice.toFixed(2));
+            showPage('payment');
+        }
+
+        window.processOrder = function() {
+            const uid = document.getElementById('player-uid').value;
+            if(uid.length < 5) { alert("Invalid UID"); return; }
+            if(currentPrice === 0) { alert('Select package'); return; }
+            if(!selectedMethod) { alert('Select method'); return; }
+            if(selectedMethod === 'gateway') {
+                document.querySelectorAll('.final-amt').forEach(el => el.innerText = currentPrice.toFixed(2));
+                showPage('payment');
+            } else { alert('Order Placed!'); showPage('orders'); }
+        }
+
+        window.openGateway = function(method) {
+            showPage('gateway-pay');
+            const configs = {
+                bkash: { bg: '#E2136E', title: 'Bkash', img: 'https://i.postimg.cc/gJ6h7Q20/images-(8).png' },
+                nagad: { bg: '#ED1C24', title: 'Nagad', img: 'https://i.postimg.cc/cCRnx33p/images-(9).png' },
+                rocket: { bg: '#8C3494', title: 'Rocket', img: 'https://i.postimg.cc/4xN9Gmxy/images-(10).png' },
+                upay: { bg: '#FFD500', title: 'Upay', img: 'https://i.postimg.cc/90YD5h3p/images-(30).jpg' }
+            };
+            const c = configs[method];
+            const h = document.getElementById('gateway-header');
+            h.style.backgroundColor = c.bg;
+            document.getElementById('gw-title').innerText = c.title + ' Payment';
+            document.getElementById('gw-img').src = c.img;
+            document.querySelectorAll('.final-amt').forEach(el => el.innerText = currentPrice.toFixed(2));
+        }
+
+        window.copyNumber = function() {
+            navigator.clipboard.writeText(document.getElementById('copy-num').innerText);
+            alert("Copied!");
+        }
+
+        window.verifyPayment = function() { alert("Verification Sent!"); showPage('orders'); }
+        window.handleLogin = function() { localStorage.setItem('arixo_user', 'user'); location.reload(); }
+    </script>
+</body>
+</html>
